@@ -4,6 +4,8 @@
 
 示例使用 POSIX shell。命令中的大写单词代表待替换的值，方括号表示可选项。参数的最新签名可以通过 `gdai schema` 查询。
 
+新版 [批处理与视觉验收命令](automation.md) 包含多帧查询、原始输入、场景断言、采样、截图拼图、录像、图集、资源导入、增量检查、脚本关系、参数矩阵、性能对比和工作流。用 `gdai schema` 获取完整清单。
+
 ## 调用约定
 
 - `gdai version` 返回 CLI 版本。`gdai doctor` 返回 Godot 可执行文件、引擎版本及 FFmpeg 路径。`gdai schema` 列出命令与全局参数，`gdai schema 'scene apply'` 缩小到单个命令。
@@ -146,7 +148,7 @@ gdai task summary
 ```
 
 - 只有 `script` 必填。`args` 是字符串数组，命令行 `--` 之后的参数追加到末尾。配置的 `fps` 优先于命令行，任一侧启用 `display` 就会使用显示设备。`list` 是保留名称，测试还保留 `all`。
-- `test all` 按配置顺序执行，每项使用独立的引擎进程，某项失败就停止。测试成功时调用 `quit(0)`，失败时用非零状态退出。以 `PASS` 开头的行只计数，不要求一定打印。`passed` 是成功的脚本数，`passes` 是某个脚本输出的 PASS 行数。
+- `test all` 按配置顺序执行，每项使用独立的引擎进程，某项失败就停止。需要参数矩阵、关联选择或结构化指标时见[扩展用法](automation.md)。测试成功时调用 `quit(0)`，失败时用非零状态退出。以 `PASS` 开头的行只计数，不要求一定打印。`passed` 是成功的脚本数，`passes` 是某个脚本输出的 PASS 行数。
 - 即使退出码为 0，日志中行首出现 `SCRIPT ERROR`、`ERROR`、`FATAL`、`FAIL`、`FAILED`、`Parse Error` 或 `Shader error` 也判失败。项目普通消息应避开这些前缀。失败时保留有限诊断，详细上下文查日志。
 - `task` 额外要求一行 `GDAI_RESULT ` 加合法 JSON。取最后一条，JSON 最长 8192 字符。将业务统计放在这个结果中，其他输出只进日志。下例可保存为 `query.gd`，用 `gdai task query.gd -- one two` 检查传参。
 
@@ -178,7 +180,7 @@ gdai record clip.mp4 --scene panel.tscn --frames 120 --fps 60 --inputs @events.j
 ]
 ```
 
-`input list` 列出引擎加载的输入映射，运行时才注册的动作可能不在其中。`probe`、`screenshot` 和 `record` 每次重新启动一个场景，未指定 `--scene` 时使用主场景。帧从场景切换完成后开始计数，范围为 `0` 到 `--frames` 减一。同一帧按数组顺序注入 `InputEventAction`。仅监听原始键鼠事件的逻辑需自行实现测试驱动。临时脚本替换默认主循环，使用自定义 MainLoop 的工程请用自身入口验证。
+`input list` 列出引擎加载的输入映射，运行时才注册的动作可能不在其中。`probe`、`screenshot` 和 `record` 每次重新启动一个场景，未指定 `--scene` 时使用主场景。帧从场景切换完成后开始计数，范围为 `0` 到 `--frames` 减一。同一帧按数组顺序注入事件，动作类型使用 `InputEventAction`。原始键鼠和手柄输入可按[事件格式](automation.md#输入)直接描述。临时脚本替换默认主循环，使用自定义 MainLoop 的工程请用自身入口验证。
 
 - `probe` 默认无界面，读取经过指定帧数后当前场景的节点。可带 `--at`、`--depth`、`--props`、`--display`，支持查询脚本运行时字段。无界面模式在下一次 `process_frame` 到达时取样，显示模式在绘制后取样。若查询触发脚本 getter，仍会运行其逻辑。
 - `probe` 和 `screenshot` 默认 30 帧，`record` 默认 300 帧。默认每秒 60 帧。截图取最后一帧，需要 PNG 后缀。录制使用 Godot MovieWriter。AVI 保留原始引擎启动帧，MP4 按本版实测裁去两个启动帧，经 FFmpeg 编码。长录像请预留临时 AVI 空间并调大超时。

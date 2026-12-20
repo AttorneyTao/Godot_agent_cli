@@ -4,7 +4,11 @@
 
 同一套命令可用于 2D、3D 和 UI 工程。工程专有的断言、查询和启动参数放在工程自己的 `.gdai.json` 和脚本中。日常使用无需常驻服务，也无需安装编辑器插件。要操作正在打开的编辑器时再启用插件。
 
-[命令与数据格式](docs/commands.md) · [给 Agent 的简短操作指南](docs/for-agents.md) · [开发经验、取舍和可复现实测](docs/design.md) · [示例文件](examples/)
+[命令与数据格式](docs/commands.md) · [给 Agent 的简短操作指南](docs/for-agents.md) · [开发经验、取舍和可复现实测](docs/design.md) · [示例文件](examples/) · [批处理和视觉验收](docs/automation.md) · [工作流基准](docs/benchmarks.md)
+
+## 0.6 的批处理能力
+
+一次运行可以回放原始输入、等待界面、断言状态、采样多个时点和截图。另有图集检测、导入检查、脚本关系、按依赖选择测试、参数矩阵、录制校验、性能对比及可复用的工作流。所有命令沿用单条 JSON 和原有退出码。日常验证优先选 `--summary`、`--aggregate`、`--fields`，大文件留在本机。
 
 ## 安装
 
@@ -56,6 +60,9 @@ gdai -p "$D" scene create panel.tscn --type Control --ops @examples/panel.json
 gdai -p "$D" probe --scene panel.tscn --at Panel/Text --props text --frames 5
 gdai -p "$D" screenshot "$D/studio.png" --scene studio.tscn
 gdai -p "$D" record "$D/panel.mp4" --scene panel.tscn --frames 60
+gdai -p "$D" scenario run @examples/scenario.json
+gdai -p "$D" probe --scene panel.tscn --at Panel/Text --props text --at-frames 2,8,16
+gdai -p "$D" trace --scene panel.tscn --node Panel --props visible --frames 60 --summary
 ```
 
 ## 在已有工程中工作

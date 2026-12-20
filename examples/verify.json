@@ -1,0 +1,12 @@
+{
+  "tests": {
+    "smoke": {"script":"smoke.gd","args":["res://world.tscn"],"depends":["world.tscn","*.gd"]}
+  },
+  "workflows": {
+    "verify": [
+      {"cmd":"check","changed":true},
+      {"cmd":"test","affected":true},
+      {"cmd":"scenario","file":"scenario.json"}
+    ]
+  }
+}

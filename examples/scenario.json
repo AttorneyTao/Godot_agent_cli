@@ -1,0 +1,12 @@
+{
+  "scene": "panel.tscn",
+  "fps": 60,
+  "steps": [
+    {"wait_frames": 2},
+    {"wait_until": {"node":"Panel/Text","property":"text","equals":"Ready","timeout":30}},
+    {"key": "Enter"},
+    {"repeat": 2, "steps": [{"wait_frames": 1}]},
+    {"assert": {"node":"Panel","property":"visible","equals":true}},
+    {"read": {"node":"Panel/Text","props":["text","position.x"]}}
+  ]
+}

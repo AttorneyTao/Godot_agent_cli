@@ -1,0 +1,14 @@
+{"name":"batch_probe","before":{"input":64,"output":160,"calls":4,"ms":932.9},"after":{"input":21,"output":42,"calls":1,"ms":236.1}}
+{"name":"input","before":{"input":110,"output":23,"calls":1,"ms":230.2},"after":{"input":28,"output":36,"calls":1,"ms":237.1},"cached_before_input":7}
+{"name":"scenario","before":{"input":30,"output":72,"calls":2,"ms":471.7},"after":{"input":41,"output":23,"calls":1,"ms":230.7}}
+{"name":"trace","before":{"input":20,"output":3900,"calls":1,"ms":243.6},"after":{"input":20,"output":141,"calls":1,"ms":243.6},"comparison":"same_run_raw"}
+{"name":"atlas","before":{"input":14,"output":518,"calls":1,"ms":235.5},"after":{"input":14,"output":19,"calls":1,"ms":239.9},"comparison":"inspection_vs_gate"}
+{"name":"incremental","before":{"input":4,"output":9,"calls":1,"ms":1915.2},"after":{"input":6,"output":9,"calls":1,"ms":244.2},"coverage":[10,1]}
+{"name":"symbols","before":{"input":60,"output":332,"calls":4,"ms":173.5},"after":{"input":30,"output":152,"calls":1,"ms":44.3}}
+{"name":"imports","before":{"input":5,"output":289,"calls":1,"ms":238.3},"after":{"input":5,"output":13,"calls":1,"ms":240.8},"comparison":"inspection_vs_gate"}
+{"name":"matrix","before":{"input":96,"output":232,"calls":8,"ms":1867.7},"after":{"input":31,"output":59,"calls":1,"ms":1538.3}}
+{"name":"profile_gate","before":{"input":0,"output":472,"calls":0,"ms":0},"after":{"input":9,"output":11,"calls":1,"ms":52.6},"comparison":"saved_reports"}
+{"name":"projection","before":{"input":15,"output":83,"calls":1,"ms":42.9},"after":{"input":18,"output":23,"calls":1,"ms":43.6}}
+{"name":"workflow","before":{"input":29,"output":80,"calls":3,"ms":699.8},"after":{"input":5,"output":13,"calls":1,"ms":622.2},"config_tokens":46}
+{"name":"capture","before":{"input":66,"output":384,"calls":6,"ms":4394.8},"after":{"input":23,"output":65,"calls":1,"ms":732.5},"pixels":[1382400,345600]}
+{"name":"record","before":{"input":15,"output":64,"calls":1,"ms":1024.9},"after":{"input":33,"output":115,"calls":1,"ms":1202.6},"comparison":"native_vs_verified_silent"}

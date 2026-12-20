@@ -19,4 +19,6 @@ Operations are ordered. JSON arguments accept inline JSON, `@file` or `-` for st
 [{"frame":1,"action":"ui_accept","pressed":true},{"frame":2,"action":"ui_accept","pressed":false}]
 ```
 
+For multiple time points use one `probe --at-frames 5,15,60 --props state,position.x`. For a sequence with assertions use `scenario run @plan.json`. For long traces use `trace --props position --frames 600 --summary`. Prefer `capture sheet` or `capture keyframes` before opening videos. To reduce JSON use `--fields`, `--max-items`, `--max-bytes` and `--save-result`. Before edits in a non-Git project use `project snapshot`, then `check --affected` or `test --affected`. Read [automation](automation.md) only as needed.
+
 On code 2 fix input, on 3 check `gdai doctor` or editor availability, on 4 inspect diagnostics and the relevant log excerpt, on 5 re-read the changed asset and rebuild the operation list. After an editor timeout verify its state before retrying. Keep raw logs and media out of the model context until needed.

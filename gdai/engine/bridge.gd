@@ -35,6 +35,9 @@ func page(rows: Array) -> Dictionary:
 
 func dispatch():
 	match job.action:
+		"atlas", "imports":
+			var worker = load(get_script().resource_path.get_base_dir() + "/images.gd").new()
+			return worker.analyze(job, codec)
 		"actions":
 			var actions = []
 			for name in InputMap.get_actions():
@@ -272,11 +275,34 @@ func frames():
 	var tex = load(job.sheet)
 	if not tex is Texture2D:
 		return codec.fail("Import a Texture2D first")
-	var cols = int(job.grid[0])
-	var rows = int(job.grid[1])
-	if tex.get_width() % cols or tex.get_height() % rows:
-		return codec.fail("Sheet does not divide evenly")
-	var size = Vector2(tex.get_width() / cols, tex.get_height() / rows)
+	var cells = []
+	var pivot = Vector2i.ZERO
+	var extent = Vector2i.ZERO
+	if job.has("regions"):
+		for cell in job.regions:
+			var r = cell.rect
+			var rect = Rect2i(r[0], r[1], r[2], r[3])
+			if not Rect2i(Vector2i.ZERO, tex.get_size()).encloses(rect):
+				return codec.fail("Atlas region outside texture")
+			var pt = Vector2i.ZERO
+			if job.anchor:
+				pt = Vector2i(
+					rect.size.x / 2,
+					rect.size.y if job.anchor == "bottom-center" else rect.size.y / 2
+				)
+				if job.anchor == "custom":
+					pt = Vector2i(cell.anchor[0], cell.anchor[1]) - rect.position
+				pivot = pivot.max(pt)
+				extent = extent.max(rect.size - pt)
+			cells.append([rect, pt])
+	else:
+		var cols = int(job.grid[0])
+		var rows = int(job.grid[1])
+		if tex.get_width() % cols or tex.get_height() % rows:
+			return codec.fail("Sheet does not divide evenly")
+		var size = Vector2i(tex.get_width() / cols, tex.get_height() / rows)
+		for i in cols * rows:
+			cells.append([Rect2i(Vector2i(i % cols, i / cols) * size, size), Vector2i.ZERO])
 	var sf = SpriteFrames.new()
 	sf.remove_animation("default")
 	var counts = {}
@@ -289,7 +315,9 @@ func frames():
 			var index = int(frame)
 			var part = AtlasTexture.new()
 			part.atlas = tex
-			part.region = Rect2(Vector2(index % cols, index / cols) * size, size)
+			part.region = cells[index][0]
+			if pivot != Vector2i.ZERO or extent != Vector2i.ZERO:
+				part.margin = Rect2i(pivot - cells[index][1], pivot + extent - cells[index][0].size)
 			sf.add_frame(label, part)
 		counts[label] = sf.get_frame_count(label)
 	if save_verified(sf):
@@ -301,6 +329,12 @@ func compare():
 	var b = Image.load_from_file(job.b)
 	if not a or not b or a.get_size() != b.get_size():
 		return codec.fail("Need two images of the same size")
+	var tiles = {}
+	var diff = (
+		Image.create(a.get_width(), a.get_height(), false, Image.FORMAT_RGBA8)
+		if job.image
+		else null
+	)
 	var different = 0
 	var peak = 0.0
 	for y in a.get_height():
@@ -309,9 +343,53 @@ func compare():
 			var d = maxf(maxf(absf(c.r), absf(c.g)), maxf(absf(c.b), absf(c.a)))
 			if d > job.tolerance:
 				different += 1
+				if diff:
+					diff.set_pixel(x, y, Color(1, 0.15, 0.08))
+				if job.regions:
+					var tile = Vector2i(x / 16, y / 16)
+					var unit = Rect2i(x, y, 1, 1)
+					if tiles.has(tile):
+						tiles[tile][0] = tiles[tile][0].merge(unit)
+						tiles[tile][1] += 1
+					else:
+						tiles[tile] = [unit, 1]
 			peak = maxf(peak, d)
-	return {
+	var out = {
 		"pixels_changed": different,
 		"ratio": float(different) / (a.get_width() * a.get_height()),
 		"peak": peak
 	}
+	if diff:
+		if diff.save_png(job.image) != OK:
+			return codec.fail("Cannot write diff")
+		out.image = job.image
+	if job.regions:
+		var regions = []
+		for tile in tiles.keys():
+			if not tiles.has(tile):
+				continue
+			var pending = [tile]
+			var area = tiles[tile][0]
+			var count = 0
+			while pending:
+				var id = pending.pop_back()
+				if not tiles.has(id):
+					continue
+				area = area.merge(tiles[id][0])
+				count += tiles[id][1]
+				tiles.erase(id)
+				for step in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					if tiles.has(id + step):
+						pending.append(id + step)
+			regions.append(
+				{
+					"rect": codec.encode(area),
+					"pixels": count,
+					"ratio": float(count) / area.get_area()
+				}
+			)
+		regions.sort_custom(func(x, y): return x.pixels > y.pixels)
+		out.merge(page(regions))
+		out.changed_regions = out.items
+		out.erase("items")
+	return out

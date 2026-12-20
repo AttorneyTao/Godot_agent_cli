@@ -67,8 +67,20 @@ def operations(root, items):
 
 def animation(root, o):
     clips = object_arg(o.clips)
-    size = dimensions(o.grid)
-    require(clips, "At least one animation required")
+    spec = {}
+    if o.regions:
+        from .images import regions
+
+        spec.update(regions=regions(o.regions, o.anchor == "custom"), anchor=o.anchor or "")
+        n = len(spec["regions"])
+    else:
+        require(o.anchor != "custom", "Custom anchors require regions")
+        size = dimensions(o.grid)
+        n = size[0] * size[1]
+        spec["grid"] = size
+    require(n <= 65536, "Too many sprite cells")
+    if not clips:
+        clips = {"default": {"frames": list(range(n))}}
     for k, v in clips.items():
         require(
             k
@@ -81,7 +93,7 @@ def animation(root, o):
         require(
             isinstance(frames, list)
             and frames
-            and all(type(f) is int and 0 <= f < size[0] * size[1] for f in frames),
+            and all(type(f) is int and 0 <= f < n for f in frames),
             f"Invalid frame in {k}",
         )
         require(
@@ -90,7 +102,7 @@ def animation(root, o):
             and type(v.get("loop", True)) is bool,
             f"Invalid fps or loop in {k}",
         )
-    return {"action": "frames", "sheet": res(root, o.sheet), "grid": size, "clips": clips}
+    return {"action": "frames", "sheet": res(root, o.sheet), **spec, "clips": clips}
 
 
 def dimensions(value):

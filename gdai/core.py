@@ -200,7 +200,7 @@ class Engine:
             summary["warnings"] = warnings
         if status or errors:
             raise Failure("Process failed", 4, **summary, diagnostics=errors or last)
-        if result:
+        if result is True or (result and answer is not None):
             if not answer or len(answer) > 8192:
                 raise Failure(
                     "Task must print GDAI_RESULT followed by JSON (max 8192 characters)", 4
