@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "godot-agent-cli"
+version = "0.1.0"
+description = "Compact, scriptable Godot 4 workflows for developers and coding agents"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+gdai = "gdai.cli:main"
+
+[tool.setuptools]
+packages = ["gdai"]
+
+[tool.setuptools.package-data]
+gdai = ["engine/*.gd", "addon/*.gd", "addon/*.cfg"]
+
+[tool.ruff]
+line-length = 100

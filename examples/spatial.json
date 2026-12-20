@@ -1,0 +1,6 @@
+[
+  {"op":"add","name":"Camera","type":"Camera3D","props":{"position":[0,0,5],"current":true}},
+  {"op":"add","name":"Box","type":"MeshInstance3D",
+   "props":{"mesh":{"$type":"BoxMesh","props":{"size":[2,1,1]}},"rotation_degrees":[12,30,0]}},
+  {"op":"add","name":"Light","type":"DirectionalLight3D","props":{"rotation_degrees":[-35,15,0]}}
+]

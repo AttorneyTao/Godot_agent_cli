@@ -1,0 +1,4 @@
+{
+  "tests":{"smoke":{"script":"smoke.gd","args":["res://world.tscn"]}},
+  "tasks":{"summary":{"script":"summary.gd","args":["res://world.tscn"]}}
+}

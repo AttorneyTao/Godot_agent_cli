@@ -1,0 +1,7 @@
+[
+  {"op":"add","type":"Node2D","name":"Rig","props":{"position":[80,120]}},
+  {"op":"add","parent":"Rig","type":"Marker2D","name":"Focus","props":{"position":[20,16]}},
+  {"op":"add","type":"StaticBody2D","name":"Floor"},
+  {"op":"add","parent":"Floor","type":"CollisionShape2D","name":"Shape",
+   "props":{"shape":{"$type":"RectangleShape2D","props":{"size":[400,24]}}}}
+]

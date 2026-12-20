@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+"""Checkout launcher, usable from another directory via a symlink."""
+from gdai.cli import main
+
+main()

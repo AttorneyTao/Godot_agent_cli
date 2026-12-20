@@ -1,0 +1,4 @@
+[
+  {"op":"add","type":"ColorRect","name":"Panel","props":{"color":"#32548c","size":[260,80],"position":[24,24]}},
+  {"op":"add","type":"Label","parent":"Panel","name":"Text","props":{"text":"Ready","position":[20,18]}}
+]
